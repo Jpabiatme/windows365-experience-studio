@@ -22,6 +22,11 @@ An interactive presales experience for Windows 365. It has an opening screen and
 
 Technical note: Three.js could not be installed in the build environment. The globe is therefore a lightweight 3D projection drawn on Canvas 2D. It needs no WebGL, so it runs on any business laptop. A **2D map** view (gear menu) is the fallback view.
 
+## Web link (GitHub Pages)
+
+`npm run build` also copies the app to `docs/index.html`. GitHub Pages serves it from there at
+https://jpabiatme.github.io/windows365-experience-studio/ once Pages is turned on (Settings → Pages → Deploy from a branch → `main` / `/docs`).
+
 ## Branding
 
 - **Default theme: Microsoft light.** It uses the Fluent 2 neutrals, Microsoft blue (`#0F6CBD` / `#0078D4`), Segoe UI Variable, 4–8 px corner radii, Fluent shadows and Fluent status colors. It mirrors the white-and-blue style of the Windows 365 customer slides. A **Dark** theme is in the gear menu.

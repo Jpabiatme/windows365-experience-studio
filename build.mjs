@@ -10,4 +10,5 @@ const html = `<!DOCTYPE html>
 <style>${css}</style></head>
 <body><div id="root"></div><script>${js.replace(/<\/script/g,'<\\/script')}</script></body></html>`;
 fs.mkdirSync('dist',{recursive:true}); fs.writeFileSync(process.env.HOSTED ? 'dist/hosted.html' : 'dist/index.html', html);
+if (!process.env.HOSTED) { fs.mkdirSync('docs',{recursive:true}); fs.writeFileSync('docs/index.html', html); fs.writeFileSync('docs/.nojekyll', ''); }
 console.log('ok', (html.length/1024).toFixed(0)+'KB');
