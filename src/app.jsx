@@ -53,8 +53,7 @@ function TopBar() {
   return (
     <header className="topbar">
       <button className="brand" onClick={() => actions.goScene(0)} aria-label="Back to opening">
-        <span className="brand-ms">Microsoft</span>
-        <span className="brand-div" aria-hidden="true" />
+        {!__HOSTED__ && <><span className="brand-ms">Microsoft</span><span className="brand-div" aria-hidden="true" /></>}
         <span className="brand-t">Windows 365 <b>Experience Studio</b></span>
         {st.customer && <span className="brand-for">for {st.customer}</span>}
       </button>
