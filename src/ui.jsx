@@ -1,7 +1,7 @@
 import React, { useRef, useState } from "react";
 import { useStore, actions, store } from "./store.js";
 import { applyPalette, PEOPLE, localTime, localDate, localShiftLabel, shiftActive, handoffTimes, utcLabel, DAY, demandSeries } from "./sim.js";
-import { CUSTOMER_LINES, MODELS, DEMO_TIMING } from "./facts.js";
+import { CUSTOMER_LINES, MODELS, DEMO_TIMING, CLOUD_APP, DETAILS } from "./facts.js";
 
 // ── Icons ────────────────────────────────────────────────────────────────────
 const P = {
@@ -116,6 +116,106 @@ export function MiniDesktop({ owner, fresh, user, big, files }) {
   );
 }
 
+// ── Cloud App window (illustrative) ─────────────────────────────────────────
+export function AppWindow({ user, big }) {
+  return (
+    <div className={`appwin ${big ? "big" : ""}`}>
+      <div className="appwin-bar"><span className="appwin-ic" /><b>{CLOUD_APP.name}</b>{big && <span className="appwin-badge">Cloud App</span>}<span className="appwin-ctl"><i /><i /><i /></span></div>
+      <div className="appwin-body">
+        <div className="appwin-search"><i />{big ? "Search orders" : ""}</div>
+        <div className="appwin-rows">{[0, 1, 2, big ? 3 : -1].filter((x) => x >= 0).map((r) => <div key={r} className="appwin-row"><i /><i /><i /></div>)}</div>
+      </div>
+      {user && <div className="appwin-user">{PEOPLE[user].name}</div>}
+    </div>
+  );
+}
+// The device's own local desktop with one streamed app window on top.
+export function LocalWithApp({ device, user }) {
+  return (
+    <div className={`localdesk ld-${device || "windows"}`}>
+      <div className="ld-label">Device's own desktop</div>
+      <AppWindow user={user} />
+    </div>
+  );
+}
+// Cloud side, apps-only experience: a shared Cloud PC hosting published apps.
+export function AppHost({ user, big }) {
+  return (
+    <div className={`apphost ${big ? "big" : ""}`}>
+      <div className="apphost-cap">{CLOUD_APP.experienceLabel}</div>
+      <AppWindow user={user} big={big} />
+    </div>
+  );
+}
+
+// ── Live narration: one sentence about what is happening now ────────────────
+export function narrate(st, sm) {
+  const name = (id) => PEOPLE[id]?.name;
+  const users = Object.values(sm.users);
+  const conn = users.filter((u) => u.status === "connected").map((u) => u.id);
+  const ex = users.filter((u) => u.status === "exceeded").map((u) => u.id);
+  const queued = users.filter((u) => u.status === "queued").map((u) => u.id);
+  const unprov = users.filter((u) => u.status === "unprovisioned-active" || u.status === "unprovisioned").map((u) => u.id);
+  const lastOff = users.filter((u) => u.status === "off" && u.since != null).sort((a, b) => b.since - a.since)[0];
+  const apps = sm.model === "shared" && st.sharedExp === "apps";
+  if (ex.length) {
+    const lead = conn.length ? `${conn.map(name).join(" and ")} ${conn.length > 1 ? "are" : "is"} connected; ` : "";
+    return { warn: true, text: `${lead}${ex.map(name).join(" and ")} also need${ex.length > 1 ? "" : "s"} access. ${sm.demand} people, planned capacity ${sm.capacity} — ${sm.model === "shared" ? "add a licensed, provisioned shared Cloud PC" : "plan another Flex license"} to cover the peak.` };
+  }
+  if (sm.model === "dedicated" && unprov.length) return { warn: true, text: `${unprov.map(name).join(", ")} ${unprov.length > 1 ? "have" : "has"} access but no personal Cloud PC yet — ${sm.peopleCount} people need ${Math.ceil(sm.peopleCount / 3)} Flex licenses, because one license provisions up to 3.` };
+  if (sm.model === "shared") {
+    const busy = sm.pcs.find((p) => p.status === "cleaning" || p.status === "signingout");
+    if (busy && queued.length) return { text: `${name(busy.lastUser)} signed out — local user data is being removed. ${queued.map(name).join(", ")} connect${queued.length > 1 ? "" : "s"} as soon as cleanup finishes.` };
+    if (busy) return { text: `${name(busy.lastUser)} signed out — the shared Cloud PC removes local user data, then it's ready for the next person.` };
+    if (sm.pcs.some((p) => p.status === "provisioning")) return { text: "A Flex license was added — the new shared Cloud PC is being provisioned before anyone can use it." };
+    if (conn.length) return { text: apps ? `${conn.map(name).join(" and ")} ${conn.length > 1 ? "are" : "is"} using ${CLOUD_APP.name} as a Cloud App — just the app window, streamed from a shared Cloud PC.` : `${conn.map(name).join(" and ")} ${conn.length > 1 ? "are" : "is"} on a shared Cloud PC with a fresh workspace. The rest of the group can use it when it's free.` };
+    return { text: "No one is connected — the shared Cloud PC is ready for whoever in the group needs it next." };
+  }
+  if (sm.model === "enterprise") {
+    if (!conn.length) return { text: "No one is connected right now. Each person's Enterprise Cloud PC is waiting, exactly as they left it." };
+    return { text: `${conn.length} connected, each on their own Enterprise-licensed Cloud PC — no shared connection pool to wait for.` };
+  }
+  if (conn.length === 1) {
+    const prev = lastOff && lastOff.id !== conn[0] ? ` ${name(lastOff.id)} signed out earlier, and ${name(lastOff.id)}'s files stay on that personal Cloud PC.` : "";
+    return { text: `${name(conn[0])} is connected to a personal Cloud PC, using the one Flex connection.${prev}` };
+  }
+  if (conn.length > 1) return { text: `${conn.map(name).join(" and ")} are connected — ${sm.capacity} Flex licenses cover ${sm.capacity} simultaneous connections.` };
+  return { text: "No one is connected — every personal Cloud PC keeps its owner's files, and the Flex connection is free." };
+}
+export function Narration() {
+  const n = useStore((s, m) => narrate(s, m));
+  return (
+    <div className={`narr ${n.warn ? "warn" : ""}`} aria-live="polite">
+      <span className="narr-k">Now</span><span>{n.text}</span>
+    </div>
+  );
+}
+
+// ── Details for IT (sourced fact cards) ──────────────────────────────────────
+export function DetailsButton() {
+  const open = useStore((s) => s.detailsOpen);
+  return <button className={`btn mini ${open ? "on" : ""}`} onClick={() => store.set({ detailsOpen: !open, compareOpen: false })} aria-pressed={open}><Icon n="info" s={14} /> Details for IT</button>;
+}
+export function DetailsPanel() {
+  const { open, scene, model, exp } = useStore((s) => ({ open: s.detailsOpen, scene: s.scene, model: s.model, exp: s.sharedExp }));
+  if (!open) return null;
+  let cards = DETAILS[scene] || [];
+  if (scene === 3) {
+    const key = { enterprise: "Enterprise", dedicated: "Flex Dedicated", shared: "Flex Shared" }[model];
+    cards = [...cards].sort((a, b) => (b.t === key || (exp === "apps" && model === "shared" && b.t.startsWith("Cloud Apps")) ? 1 : 0) - (a.t === key || (exp === "apps" && model === "shared" && a.t.startsWith("Cloud Apps")) ? 1 : 0));
+  }
+  return (
+    <div className={`details scene-d${scene}`} role="dialog" aria-label="Details for IT">
+      <div className="panel-h"><b>Details for IT</b><button className="x" onClick={() => store.set({ detailsOpen: false })} aria-label="Close details"><Icon n="close" /></button></div>
+      <div className="details-grid">
+        {cards.map((c) => (
+          <div key={c.t} className="dcard"><b>{c.t}</b><p>{c.d}</p><span className="dsrc">{c.src}</span></div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 // ── People column ────────────────────────────────────────────────────────────
 export function PeopleColumn({ compact }) {
   const { people, t, shifts, focusId } = useStore((s) => ({ people: s.people, t: Math.floor(s.t), shifts: s.shifts, focusId: s.focusId }));
@@ -188,7 +288,8 @@ export function CapacityMeter() {
   const connected = Object.values(users).filter((u) => u.status === "connected");
   const over = Object.values(users).filter((u) => u.status === "exceeded");
   const slots = Array.from({ length: capacity }, (_, i) => connected[i] || null);
-  const title = model === "enterprise" ? "Personal licenses — no shared Flex pool" : model === "dedicated" ? "Flex connection capacity · baseline" : "Shared Cloud PCs available to the group";
+  const exp = useStore((s) => s.sharedExp);
+  const title = model === "enterprise" ? "Personal licenses — no shared Flex pool" : model === "dedicated" ? "Flex connection capacity · baseline" : exp === "apps" ? "Cloud App sessions (= Flex licenses)" : "Shared Cloud PCs available to the group";
   return (
     <div className={`meter ${exceeded ? "meter-warn" : ""}`}>
       <div className="meter-h"><span>{title}</span><span className="meter-v">{connected.length} / {capacity}</span></div>
@@ -210,7 +311,7 @@ export function CapacityMeter() {
 // ── Cloud PCs (Microsoft cloud cluster) ──────────────────────────────────────
 export function CloudCluster() {
   const sm = useStore((s, m) => m);
-  const st = useStore((s) => ({ people: s.people, model: s.model }));
+  const st = useStore((s) => ({ people: s.people, model: s.model, exp: s.sharedExp }));
   const { model } = sm;
   const fx = MODELS[model];
   return (
@@ -246,7 +347,7 @@ export function CloudCluster() {
                   </div>
                 ) : (
                   <>
-                    <MiniDesktop fresh user={u} />
+                    {st.exp === "apps" ? <AppHost user={u} /> : <MiniDesktop fresh user={u} />}
                     {busy && (
                       <div className="pc-clean">
                         <Glyph g={pc.status === "cleaning" ? "sweep" : "out"} color="var(--cyan-2)" size={16} />
@@ -259,7 +360,7 @@ export function CloudCluster() {
                   </>
                 )}
               </div>
-              <div className="pc-label"><b>Shared Cloud PC {i + 1}</b>
+              <div className="pc-label"><b>Shared Cloud PC {i + 1}{st.exp === "apps" ? " · Cloud Apps" : ""}</b>
                 <StatusChip status={pc.status === "connected" ? "connected" : pc.status} color={u ? PEOPLE[u].color : undefined} compact />
               </div>
             </div>
@@ -274,7 +375,7 @@ export function CloudCluster() {
         </div>
       )}
       <div className="cloud-h">
-        <div><b>Microsoft cloud</b> <span className="muted">· {model === "shared" ? `${sm.pcCount} shared Cloud PC${sm.pcCount > 1 ? "s" : ""}` : `${sm.pcCount} personal Cloud PC${sm.pcCount > 1 ? "s" : ""}`}</span></div>
+        <div><b>Microsoft cloud</b> <span className="muted">· {model === "shared" ? `${sm.pcCount} shared Cloud PC${sm.pcCount > 1 ? "s" : ""}${st.exp === "apps" ? ` publishing ${CLOUD_APP.name}` : ""}` : `${sm.pcCount} personal Cloud PC${sm.pcCount > 1 ? "s" : ""}`}</span></div>
         <div className="cloud-region">{CUSTOMER_LINES.hostingLabel}</div>
       </div>
       {model === "shared" && <div className="accel muted small">Sign-out and cleanup accelerated for this demo.</div>}

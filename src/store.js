@@ -11,6 +11,7 @@ export const DEFAULT_WORKFORCE = () => [
   { id: "g1", name: "Office-based staff", people: 40, personal: "yes", pattern: "allday", peak: 38 },
   { id: "g2", name: "Rotating shift team", people: 30, personal: "yes", pattern: "shifts", peak: 10 },
   { id: "g3", name: "Seasonal task workers", people: 25, personal: "no", pattern: "brief", peak: 6 },
+  { id: "g4", name: "Store associates (one app)", people: 60, personal: "apps", pattern: "brief", peak: 12 },
 ];
 
 export function initialState(keep = {}) {
@@ -27,6 +28,8 @@ export function initialState(keep = {}) {
     adhocAt: null,
     planned: false,
     focusId: "mei",
+    sharedExp: "desktop",
+    detailsOpen: false,
     compareOpen: false,
     explorerOpen: false,
     summaryOpen: false,
@@ -37,7 +40,7 @@ export function initialState(keep = {}) {
     theme: "light",
     reducedMotion: reduced,
     tour: { active: false, step: 0, elapsed: 0 },
-    s1: { device: "windows", clock: 0 },
+    s1: { device: "windows", clock: 0, exp: "desktop" },
     s5: { personal: null, pattern: null, peak: 3, people: 10, persona: null, workforce: DEFAULT_WORKFORCE() },
     toast: null,
     customer: "",
@@ -96,7 +99,7 @@ const s = () => state;
 export const actions = {
   goScene(n, opts = {}) {
     const st = s();
-    const patch = { scene: n, compareOpen: false, explorerOpen: false, summaryOpen: false, segmentEnd: null, hold: 0 };
+    const patch = { scene: n, compareOpen: false, explorerOpen: false, summaryOpen: false, detailsOpen: false, segmentEnd: null, hold: 0 };
     if (n === 1) patch.s1 = { ...st.s1, clock: 0 };
     if (n === 2) {
       Object.assign(patch, {
@@ -120,6 +123,7 @@ export const actions = {
     store.set(patch);
   },
 
+  setSharedExp(v) { store.set({ sharedExp: v }); },
   setModel(model) {
     const st = s();
     const patch = { model, ...modelReset(model, st.people), adhocAt: null, planned: false, compareOpen: st.compareOpen };

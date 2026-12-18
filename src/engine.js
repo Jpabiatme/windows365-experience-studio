@@ -30,7 +30,7 @@ export function computeLayout(snap) {
   const left = Math.max(230, Math.min(300, w * 0.2));
   const right = Math.max(300, Math.min(430, w * 0.28));
   const top = st.scene === 4 ? Math.max(128, h * 0.19) : Math.max(118, h * 0.17);
-  const bottom = (st.scene === 4 ? Math.max(250, h * 0.33) : Math.max(96, h * 0.13)) + (st.tour.active ? 60 : 0);
+  const bottom = (st.scene === 4 ? Math.max(318, h * 0.4) : Math.max(124, h * 0.165)) + (st.tour.active ? 60 : 0);
   let L;
   if (st.scene === 0) L = { cx: w * 0.67, cy: h * 0.55, R: Math.min(w * 0.29, h * 0.42), dim: 0 };
   else if (st.scene === 1) L = { cx: w * 0.5, cy: h * 1.62, R: w * 0.9, dim: 0.82 };

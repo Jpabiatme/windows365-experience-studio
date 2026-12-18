@@ -229,6 +229,10 @@ export function fitFor(a) {
       r.text = `Personal desktops used at different times fit Flex Dedicated. Plan for the busiest overlap — at least ${dedicatedMinLicenses(people, peak)} Flex license${dedicatedMinLicenses(people, peak) > 1 ? "s" : ""} for ${people} ${people > 1 ? "people" : "person"} in this simplified example.`;
       r.key = "dedicated";
     }
+  } else if (personal === "apps") {
+    r.shared = "strong"; r.dedicated = "less"; r.enterprise = pattern === "allday" ? "consider" : "less";
+    r.text = `Only one or two apps, not a desktop: Flex Shared with Cloud Apps streams just those apps. Plan ${peak} shared Cloud PC${peak === 1 ? "" : "s"} (one Flex license each) for the busiest time.`;
+    r.key = "cloudapps";
   } else {
     if (pattern === "allday") {
       r.shared = "consider"; r.enterprise = "consider";
@@ -236,7 +240,7 @@ export function fitFor(a) {
       r.key = "mixed";
     } else {
       r.shared = "strong"; r.dedicated = "consider";
-      r.text = `Task-focused sessions without a personal desktop fit Flex Shared. Plan ${peak} shared Cloud PC${peak === 1 ? "" : "s"} — one Flex license each — for the busiest time.`;
+      r.text = `Task-focused sessions without a personal desktop fit Flex Shared — as a full desktop, or as Cloud Apps if people only need specific apps. Plan ${peak} shared Cloud PC${peak === 1 ? "" : "s"} — one Flex license each — for the busiest time.`;
       r.key = "shared";
     }
   }

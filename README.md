@@ -27,6 +27,12 @@ Technical note: Three.js could not be installed in the build environment. The gl
 `npm run build` also copies the app to `docs/index.html`. GitHub Pages serves it from there at
 https://jpabiatme.github.io/windows365-experience-studio/ once Pages is turned on (Settings → Pages → Deploy from a branch → `main` / `/docs`).
 
+## What's new: Cloud Apps and more detail
+
+- **Cloud Apps:** Scene 1 has a **Full desktop / Cloud Apps** switch, so the device shows only one streamed app window. In Scene 3, Flex Shared has the same switch: the shared Cloud PC uses the "Access only apps" experience, and the capacity meter counts Cloud App sessions. Scene 5 has an **App-only access** persona, a "just one or two apps" answer, and a workforce group.
+- **"Now" line:** a live sentence above the timeline in Scenes 2–4 explains what is happening at that moment (handoffs, cleanup, overlap, unprovisioned people).
+- **Details for IT:** a button in every scene opens sourced fact cards for a technical audience. They live in `DETAILS` in `src/facts.js`.
+
 ## Branding
 
 - **Default theme: Microsoft light.** It uses the Fluent 2 neutrals, Microsoft blue (`#0F6CBD` / `#0078D4`), Segoe UI Variable, 4–8 px corner radii, Fluent shadows and Fluent status colors. It mirrors the white-and-blue style of the Windows 365 customer slides. A **Dark** theme is in the gear menu.
@@ -44,7 +50,7 @@ https://jpabiatme.github.io/windows365-experience-studio/ once Pages is turned o
 | Time | Scene | What to say / do |
 |---|---|---|
 | 0:00 | Opening | "One Windows experience. Different ways to empower your people." Click **Begin**. |
-| 0:20 | 1 · Meet your Cloud PC | "The laptop is just the endpoint. Mei's Windows — apps, files, settings — runs as a Cloud PC in the Microsoft cloud and streams to her device." Switch Windows laptop → Mac → Tablet: "Same Cloud PC every time." |
+| 0:20 | 1 · Meet your Cloud PC | "The laptop is just the endpoint. Mei's Windows — apps, files, settings — runs as a Cloud PC in the Microsoft cloud and streams to her device." Switch Windows laptop → Mac → Tablet: "Same Cloud PC every time." Switch to **Cloud Apps**: "Or just the app they need." |
 | 1:00 | 2 · Follow the working day | "Three people, three time zones, three personal Cloud PCs — but they don't work at the same time." Press **Next handoff**: "Mei signs off, Alex connects to *his own* Cloud PC. One Flex license, one baseline connection, shared across working hours." Point at the counters: 3 people / 3 Cloud PCs / 1 license / 1 connection. |
 | 2:05 | 3 · Change the model | **Enterprise** + **Everyone connects now**: "Everyone can connect at once." **Dedicated**: "Personal desktops, shared capacity." **Shared** + **Next handoff**: "Sign out → cleaning up → ready for the next person, with a fresh workspace." Open **Show the difference**. |
 | 3:15 | 4 · When shifts overlap | **Introduce overlap**: "Alex works two extra hours — now two people need a connection, against planned capacity of one." **Plan for the overlap** → 2 licenses. Switch to Shared → **Plan for the overlap**: "Shared needs another licensed, provisioned shared Cloud PC." Switch to Enterprise: "Everyone connects to their own." "Time zones explain the opportunity; actual simultaneous demand determines capacity." |
@@ -67,6 +73,14 @@ https://jpabiatme.github.io/windows365-experience-studio/ once Pages is turned o
 - The concurrency buffer applies to Dedicated only (not Shared, not GPU-enabled Cloud PCs).
 - Access from Windows, Mac, iOS and Android via browser and app.
 
+## Cloud Apps facts used (Microsoft Learn, Dec 18, 2026)
+
+- Cloud Apps runs on Windows 365 Flex Cloud PCs in Shared mode and requires Flex licenses.
+- Admins set the provisioning policy's Experience to "Access only apps". Start-menu apps on the image are discovered and published (Ready to publish → Publishing → Published). Apps can also be added by file path.
+- Users open published apps in Windows App.
+- Maximum active Cloud App sessions per provisioning policy = Flex licenses assigned to that policy. Monitor with the Connected Windows 365 Flex Cloud PCs report.
+- A published app can open other apps on the Cloud PC. Optional User Experience Sync keeps app settings and data between sessions.
+
 ## Conflicts and items still to verify
 
 1. **User Experience Sync (UES):** Learn documents optional UES for Shared mode, which keeps app data and Windows settings in the cloud. Per the brief, it is kept out of the basic story and mentioned only in presenter detail. Verify current availability before demonstrating it.
@@ -74,4 +88,6 @@ https://jpabiatme.github.io/windows365-experience-studio/ once Pages is turned o
 3. **Shared mode availability:** currently listed as Azure Global Cloud only. Check this for government or sovereign-cloud customers.
 4. **Enterprise licensing wording:** the Windows 365 overview describes per-user licensing in general terms. The app's one-license-per-Cloud-PC model is labeled as a simplified example. Confirm the wording you want with your licensing team.
 5. **"Windows 365 Frontline" naming:** current Learn pages use "Windows 365 Flex". Older customer material may still say "Frontline".
-6. **Client capability differences:** the app states only that "experience varies by client app and device". Add specifics only after checking the current client feature comparison.
+6. **Cloud Apps details not on Learn:** how many apps one person can open within a single Cloud App session, whether Cloud Apps can be opened from a browser, and sign-out cleanup specific to Cloud Apps. The demo reuses the Flex Shared sign-out behavior.
+7. **Report name corrected:** the presenter notes now name the "Connected Windows 365 Flex Cloud PCs report", as documented. The earlier wording "connection hourly report and concurrency alert" was not verified.
+8. **Client capability differences:** the app states only that "experience varies by client app and device". Add specifics only after checking the current client feature comparison.
